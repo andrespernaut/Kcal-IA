@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KcalIA" />
+  <meta name="theme-color" content="#07080a" />
+  <title>KcalIA — Diario Nutricional y Metabolismo</title>
+
+  <!-- Google Fonts: Outfit (Números y Titulares) + Inter (Textos secundarios) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       SISTEMA DE DISEÑO: NEGRO MATE + DORADO METÁLICO + VERDE LIMA FOSFORITO
+       ========================================================================== */
+    :root {
+      --bg: #07080a;
+      --surface: #111318;
+      --surface-2: #191c24;
+      --border: #1e222b;
+      --border-gold: rgba(245, 200, 76, 0.28);
+
+      --gold: #f5c84c;
+      --gold-deep: #d4a62e;
+      --gold-soft: rgba(245, 200, 76, 0.13);
+
+      --lime: #c6ff00;
+      --lime-hover: #d5ff3b;
+      --lime-soft: rgba(198, 255, 0, 0.12);
+
+      --cream: #e8d59e;
+      --white: #ffffff;
+      --muted: #8e96a4;
+      --coral: #ff5a5f;
+      --coral-soft: rgba(255, 90, 95, 0.15);
+
+      --font-display: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Contenedor móvil centrado */
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top)) 14px calc(152px + env(safe-area-inset-bottom));
+    }
+
+    .app-shell.tab-meta-active {
+      padding-bottom: calc(94px + env(safe-area-inset-bottom));
+    }
+
+    .page-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .page-view.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       CABECERA SUPERIOR (PÁGINA 1 - DIARIO)
+       ========================================================================== */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: var(--surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 999px;
+      padding: 4px 6px;
+    }
+
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      transition: background-color 0.15s;
+    }
+
+    .nav-arrow:active {
+      background-color: var(--surface-2);
+    }
+
+    .date-label-btn {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--white);
+      padding: 4px 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .demo-pill-btn {
+      height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .demo-pill-btn.is-demo {
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    .icon-circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .icon-circle-btn:active {
+      transform: scale(0.95);
+      border-color: var(--gold);
+    }
+
+    /* Aviso compacto de API Key */
+    .api-banner {
+      background-color: var(--gold-soft);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--cream);
+      line-height: 1.35;
+    }
+
+    .api-banner button {
+      background-color: var(--gold);
+      color: #07080a;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 7px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       BLOQUE 1: TARJETA PRINCIPAL DE OBJETIVO Y MACROS
+       ========================================================================== */
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .card-gold {
+      border-color: var(--border-gold);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.12fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .cal-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-right: 14px;
+      border-right: 1px solid var(--border);
+    }
+
+    .cal-obj-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .cal-obj-val {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .cal-hero {
+      margin: 12px 0;
+    }
+
+    .cal-big-num {
+      font-family: var(--font-display);
+      font-size: 48px;
+      font-weight: 900;
+      line-height: 0.94;
+      letter-spacing: -0.03em;
+      color: var(--white);
+    }
+
+    .cal-sub {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .cal-bar-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .cal-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-deep) 0%, var(--lime) 100%);
+      transition: width 0.35s ease;
+    }
+
+    .cal-bar-fill.over {
+      background: var(--coral);
+    }
+
+    .cal-rem-pill {
+      display: block;
+      background-color: var(--lime-soft);
+      border: 1px solid rgba(198, 255, 0, 0.36);
+      color: var(--lime);
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .cal-rem-pill.over {
+      background-color: var(--coral-soft);
+      border-color: rgba(255, 90, 95, 0.45);
+      color: var(--coral);
+    }
+
+    /* Columna Derecha: Macros */
+    .macros-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 13px;
+    }
+
+    .macro-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .macro-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .macro-name {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .macro-nums {
+      font-family: var(--font-display);
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .macro-nums .goal-part {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .macro-track {
+      width: 100%;
+      height: 7px;
+      background-color: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .macro-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .macro-rem {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .macro-rem.over {
+      color: var(--coral);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       BLOQUE 2: VISTA SEMANAL COMPACTA + DETALLE DE MACROS DEL DÍA SELECCIONADO
+       ========================================================================== */
+    .weekly-card {
+      padding: 13px 14px;
+    }
+
+    .weekly-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .weekly-title {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 0;
+    }
+
+    .weekly-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .weekly-sub strong {
+      color: var(--white);
+      font-family: var(--font-display);
+      font-size: 13.5px;
+    }
+
+    .weekly-sub .obj-inline {
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 5px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background-color: var(--lime-soft);
+      color: var(--lime);
+      border: 1px solid rgba(198, 255, 0, 0.32);
+    }
+
+    .status-badge.warn {
+      background-color: var(--coral-soft);
+      color: var(--coral);
+      border-color: rgba(255, 90, 95, 0.4);
+    }
+
+    .status-badge.neutral {
+      background-color: var(--surface-2);
+      color: var(--muted);
+      border-color: var(--border);
+    }
+
+    .weekly-chart-box {
+      position: relative;
+    }
+
+    /* Área de barras compacta: 52px de pista + 16px para el número entero exacto */
+    .weekly-bars-area {
+      position: relative;
+      height: 70px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      align-items: end;
+    }
+
+    /* Línea punteada dorada discreta (sin texto flotante encima) */
+    .goal-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed rgba(245, 200, 76, 0.55);
+      pointer-events: none;
+      z-index: 2;
+      transition: bottom 0.25s ease;
+    }
+
+    .week-day-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      position: relative;
+      z-index: 3;
+      min-width: 0;
+    }
+
+    .week-bar-val {
+      font-family: var(--font-display);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin-bottom: 4px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .week-day-col.has-val .week-bar-val {
+      color: #d7dce5;
+    }
+
+    .week-day-col.selected .week-bar-val {
+      color: var(--lime);
+    }
+
+    .week-bar-track {
+      width: 100%;
+      max-width: 24px;
+      height: 52px;
+      background-color: var(--surface-2);
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      border: 1px solid transparent;
+    }
+
+    .week-day-col.selected .week-bar-track {
+      border-color: var(--gold);
+      box-shadow: 0 0 10px rgba(245, 200, 76, 0.25);
+    }
+
+    .week-bar-fill {
+      width: 100%;
+      height: 0%;
+      border-radius: 5px;
+      background-color: var(--gold-deep);
+      transition: height 0.3s ease;
+    }
+
+    .week-day-col.selected .week-bar-fill {
+      background: linear-gradient(to top, var(--gold-deep), var(--lime));
+    }
+
+    .week-day-col.over .week-bar-fill {
+      background: var(--coral);
+    }
+
+    .week-day-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .week-day-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 0;
+      border-radius: 8px;
+      border: 1px solid transparent;
+    }
+
+    .week-day-btn.selected {
+      background-color: var(--gold-soft);
+      border-color: var(--border-gold);
+    }
+
+    .week-day-letter {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .week-day-btn.selected .week-day-letter {
+      color: var(--lime);
+    }
+
+    .week-day-btn.is-today:not(.selected) .week-day-letter {
+      color: var(--gold);
+    }
+
+    /* Franja de detalle del día seleccionado DENTRO de la tarjeta semanal */
+    .weekly-selected-strip {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .strip-left {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .strip-left .strip-kcal {
+      color: var(--gold);
+      font-weight: 800;
+    }
+
+    .strip-left .strip-empty {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .strip-macros {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .strip-pill {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .strip-pill.pro { color: var(--lime); border-color: rgba(198, 255, 0, 0.25); }
+    .strip-pill.carb { color: var(--gold); border-color: rgba(245, 200, 76, 0.25); }
+    .strip-pill.fat { color: var(--cream); border-color: rgba(232, 213, 158, 0.25); }
+
+    /* ==========================================================================
+       BLOQUE 3: COMIDAS DEL DÍA (ESTILO EXACTO APROBADO)
+       ========================================================================== */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 2px 2px 0;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin: 0;
+    }
+
+    .section-count {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .meals-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .empty-state {
+      background-color: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .empty-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 5px;
+    }
+
+    .empty-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .meal-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .meal-card.open {
+      border-color: var(--border-gold);
+    }
+
+    .meal-trigger {
+      width: 100%;
+      text-align: left;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .meal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meal-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .meal-type-pill {
+      background-color: var(--gold-soft);
+      color: var(--gold);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .meal-time {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .meal-kcal {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .meal-kcal span {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-left: 3px;
+    }
+
+    .meal-summary {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--white);
+      line-height: 1.38;
+    }
+
+    .meal-macros-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .macro-chip {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .macro-chip strong {
+      color: var(--white);
+      margin-left: 3px;
+    }
+
+    .meal-details {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px solid var(--border);
+      background-color: #0b0d11;
+    }
+
+    .meal-card.open .meal-details {
+      display: block;
+    }
+
+    .meal-ai-note {
+      font-size: 13.5px;
+      color: var(--cream);
+      padding: 11px 0 8px;
+      line-height: 1.45;
+    }
+
+    .meal-saved-photos {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 6px 0 10px;
+    }
+
+    .meal-saved-photos img {
+      width: 56px;
+      height: 56px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-gold);
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 4px 0;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .breakdown-row strong {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--white);
+      white-space: nowrap;
+    }
+
+    .meal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-meal-action {
+      padding: 11px;
+      border-radius: var(--radius-sm);
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--white);
+      text-align: center;
+    }
+
+    .btn-meal-action.danger {
+      color: var(--coral);
+      border-color: rgba(255, 90, 95, 0.35);
+      background-color: var(--coral-soft);
+    }
+
+    /* ==========================================================================
+       PÁGINA 2 — METABOLISMO (TMB Y OBJETIVOS)
+       ========================================================================== */
+    .page-h1 {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 900;
+      color: var(--white);
+      margin: 2px 2px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .page-h1 span {
+      color: var(--gold);
+    }
+
+    .meta-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+
+    .meta-stat-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .meta-stat-box.full {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(198, 255, 0, 0.10) 0%, #111318 65%);
+      border-color: rgba(198, 255, 0, 0.38);
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .meta-stat-label {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .meta-stat-num {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: var(--gold);
+    }
+
+    .meta-stat-box.full .meta-stat-num {
+      font-size: 40px;
+      color: var(--lime);
+    }
+
+    .meta-stat-unit {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .strategy-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .strategy-btn {
+      background-color: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: left;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .strategy-btn.active {
+      background-color: var(--lime-soft);
+      border-color: var(--lime);
+    }
+
+    .strategy-name {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--white);
+    }
+
+    .strategy-btn.active .strategy-name {
+      color: var(--lime);
+    }
+
+    .strategy-delta {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background-color: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .seg-btn {
+      padding: 10px;
+      border-radius: 9px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .seg-btn.active {
+      background-color: var(--surface-2);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    /* ==========================================================================
+       BOTÓN FLOTANTE "+ NUEVA COMIDA" Y BARRA INFERIOR FIJA
+       ========================================================================== */
+    .fab-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(72px + env(safe-area-inset-bottom));
+      padding: 0 14px;
+      display: flex;
+      justify-content: center;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .fab-wrap.hidden {
+      display: none;
+    }
+
+    .cta-lime {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 452px;
+      background-color: var(--lime);
+      color: #07080a;
+      border-radius: 15px;
+      padding: 14px 18px;
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.78), 0 4px 18px rgba(198, 255, 0, 0.25);
+      transition: transform 0.1s;
+    }
+
+    .cta-lime:active {
+      transform: scale(0.98);
+      background-color: var(--lime-hover);
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(11, 13, 17, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      z-index: 70;
+    }
+
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 452px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .nav-tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--muted);
+      border: 1px solid transparent;
+    }
+
+    .nav-tab.active {
+      background-color: var(--gold-soft);
+      border-color: var(--border-gold);
+      color: var(--gold);
+    }
+
+    /* ==========================================================================
+       INPUTS, BOTONES Y MODALES
+       ========================================================================== */
+    .field {
+      margin-bottom: 13px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .input, select, textarea {
+      width: 100%;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 15.5px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input:focus, select:focus, textarea:focus {
+      border-color: var(--gold);
+    }
+
+    .field-help {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
+    .field-help a {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; }
+
+    .btn-primary-lime {
+      width: 100%;
+      background-color: var(--lime);
+      color: #07080a;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .btn-primary-lime:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary-gold {
+      width: 100%;
+      background-color: var(--gold);
+      color: #07080a;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font-display);
+      font-size: 15.5px;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    .btn-outline-gold {
+      width: 100%;
+      background-color: var(--gold-soft);
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 13px;
+    }
+
+    .btn-danger-outline {
+      width: 100%;
+      background-color: var(--coral-soft);
+      border: 1px solid rgba(255, 90, 95, 0.4);
+      color: var(--coral);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 800;
+      margin-top: 14px;
+    }
+
+    .model-chips {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .model-chip {
+      flex: 1;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .model-chip.active {
+      border-color: var(--gold);
+      color: var(--gold);
+      background-color: var(--gold-soft);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background-color: var(--surface);
+      border-top: 1.5px solid var(--border-gold);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-display);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+    }
+
+    /* Grabador de Audio */
+    .rec-box {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .rec-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background-color: var(--lime);
+      color: #07080a;
+      display: inline-grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(198, 255, 0, 0.28);
+      transition: transform 0.15s, background-color 0.2s;
+    }
+
+    .rec-btn.recording {
+      background-color: var(--coral);
+      color: var(--white);
+      animation: pulseRed 1.2s infinite;
+    }
+
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.7); }
+      70% { box-shadow: 0 0 0 18px rgba(255, 90, 95, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 90, 95, 0); }
+    }
+
+    .rec-timer {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--white);
+      margin-top: 9px;
+    }
+
+    .rec-status {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .audio-preview {
+      margin-top: 10px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .audio-preview.show {
+      display: flex;
+    }
+
+    .audio-preview audio {
+      flex: 1;
+      max-width: 240px;
+      height: 36px;
+    }
+
+    .audio-clear-btn {
+      background-color: var(--coral-soft);
+      color: var(--coral);
+      border: 1px solid rgba(255, 90, 95, 0.35);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Fotos */
+    .photo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .photo-btn {
+      background-color: var(--surface-2);
+      border: 1.5px dashed var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .thumbs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .thumbs:empty {
+      display: none;
+    }
+
+    .thumb {
+      position: relative;
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--gold);
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb button {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background-color: rgba(7, 8, 10, 0.85);
+      color: var(--white);
+      font-size: 14px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-12px);
+      background-color: var(--gold);
+      color: #07080a;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 800;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 92%;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 375px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .cal-col {
+        padding-right: 0;
+        padding-bottom: 14px;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell" id="appShell">
+
+    <!-- ========================================================================
+         PÁGINA 1: DIARIO
+         ======================================================================== -->
+    <section id="pageDiario" class="page-view active">
+
+      <!-- Cabecera Superior -->
+      <header class="topbar">
+        <div class="date-pill">
+          <button class="nav-arrow" onclick="changeDay(-1)" aria-label="Día anterior">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+          <button class="date-label-btn" id="dateLabel" onclick="goToday()" title="Volver a Hoy">Hoy</button>
+          <button class="nav-arrow" onclick="changeDay(1)" aria-label="Día siguiente">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <button class="demo-pill-btn" id="demoToggleBtn" onclick="toggleDemoData()">Vaciar</button>
+
+        <button class="icon-circle-btn" onclick="openApiSettings()" title="Ajustes Gemini IA" aria-label="Ajustes">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </header>
+
+      <!-- Aviso compacto si falta API Key -->
+      <div id="apiBanner" class="api-banner" style="display:none;">
+        <span>Falta tu <strong>API Key gratuita</strong> de Gemini para analizar audios y fotos.</span>
+        <button onclick="openApiSettings()">Configurar</button>
+      </div>
+
+      <!-- BLOQUE 1: TARJETA PRINCIPAL DE OBJETIVO Y MACROS -->
+      <section class="card card-gold" aria-label="Resumen del día">
+        <div class="summary-grid">
+          <div class="cal-col">
+            <div>
+              <div class="cal-obj-label">Objetivo</div>
+              <div class="cal-obj-val tabular" id="kcalGoalTop">2320 kcal</div>
+            </div>
+
+            <div class="cal-hero">
+              <div class="cal-big-num tabular" id="kcalConsumed">0</div>
+              <div class="cal-sub">kcal consumidas</div>
+              <div class="cal-bar-track">
+                <div class="cal-bar-fill" id="kcalBar"></div>
+              </div>
+            </div>
+
+            <div class="cal-rem-pill tabular" id="kcalRemaining">Restante: 2320 kcal</div>
+          </div>
+
+          <div class="macros-col">
+            <div class="macro-block">
+              <div class="macro-top">
+                <span class="macro-name" style="color:var(--lime);">Proteína</span>
+                <span class="macro-nums tabular"><span id="proCons">0</span> <span class="goal-part">/ <span id="proGoal">156</span> g</span></span>
+              </div>
+              <div class="macro-track">
+                <div class="macro-fill" id="proBar" style="background:var(--lime);"></div>
+              </div>
+              <div class="macro-rem tabular" id="proRem">Restante: 156 g</div>
+            </div>
+
+            <div class="macro-block">
+              <div class="macro-top">
+                <span class="macro-name" style="color:var(--gold);">Carbos</span>
+                <span class="macro-nums tabular"><span id="carbCons">0</span> <span class="goal-part">/ <span id="carbGoal">235</span> g</span></span>
+              </div>
+              <div class="macro-track">
+                <div class="macro-fill" id="carbBar" style="background:var(--gold);"></div>
+              </div>
+              <div class="macro-rem tabular" id="carbRem">Restante: 235 g</div>
+            </div>
+
+            <div class="macro-block">
+              <div class="macro-top">
+                <span class="macro-name" style="color:var(--cream);">Grasas</span>
+                <span class="macro-nums tabular"><span id="fatCons">0</span> <span class="goal-part">/ <span id="fatGoal">62</span> g</span></span>
+              </div>
+              <div class="macro-track">
+                <div class="macro-fill" id="fatBar" style="background:var(--cream);"></div>
+              </div>
+              <div class="macro-rem tabular" id="fatRem">Restante: 62 g</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 2: VISTA SEMANAL COMPACTA -->
+      <section class="card weekly-card" aria-label="Vista semanal">
+        <div class="weekly-head">
+          <div>
+            <h2 class="weekly-title">Vista semanal</h2>
+            <div class="weekly-sub tabular" id="weeklySub">Media: <strong>0 kcal</strong> · <span class="obj-inline">Obj: 2320 kcal</span></div>
+          </div>
+          <span class="status-badge" id="weeklyStatusBadge">SIN DATOS</span>
+        </div>
+
+        <div class="weekly-chart-box">
+          <div class="weekly-bars-area" id="weeklyBarsArea">
+            <div class="goal-line" id="weeklyGoalLine"></div>
+          </div>
+          <div class="week-day-labels" id="weeklyDayLabels"></div>
+        </div>
+
+        <!-- Franja de detalle del día seleccionado (Calorías + Macros consumidos) -->
+        <div class="weekly-selected-strip" id="weeklySelectedStrip">
+          <div class="strip-left tabular" id="stripDayInfo">Hoy · <span class="strip-kcal">0 kcal</span></div>
+          <div class="strip-macros tabular" id="stripMacros">
+            <span class="strip-pill pro">P 0g</span>
+            <span class="strip-pill carb">C 0g</span>
+            <span class="strip-pill fat">G 0g</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 3: COMIDAS DEL DÍA -->
+      <div class="section-head">
+        <h2 class="section-title" id="mealsSectionTitle">Comidas del día</h2>
+        <span class="section-count" id="mealsCount">0 comidas</span>
+      </div>
+      <div id="mealsContainer" class="meals-list"></div>
+
+    </section>
+
+    <!-- ========================================================================
+         PÁGINA 2: METABOLISMO (TMB Y OBJETIVOS)
+         ======================================================================== -->
+    <section id="pageMetabolismo" class="page-view">
+
+      <h1 class="page-h1">Metabolismo <span>y Objetivos</span></h1>
+
+      <!-- 3 Indicadores Principales -->
+      <div class="meta-hero-grid">
+        <div class="meta-stat-box">
+          <span class="meta-stat-label">TMB Basal</span>
+          <span class="meta-stat-num tabular" id="metaTmbNum">1745</span>
+          <span class="meta-stat-unit">kcal en reposo</span>
+        </div>
+        <div class="meta-stat-box">
+          <span class="meta-stat-label">Mantenimiento</span>
+          <span class="meta-stat-num tabular" id="metaTdeeNum">2399</span>
+          <span class="meta-stat-unit">TDEE diario</span>
+        </div>
+        <div class="meta-stat-box full">
+          <div>
+            <span class="meta-stat-label" style="color:var(--lime);">Objetivo Diario Final</span>
+            <div class="meta-stat-unit" style="margin-top:2px;">Sincronizado con tu Diario</div>
+          </div>
+          <div style="text-align:right;">
+            <span class="meta-stat-num tabular" id="metaGoalNum">2099</span>
+            <span class="meta-stat-unit" style="display:block;">kcal / día</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Selector Rápido de Estrategia -->
+      <div class="card">
+        <div class="field" style="margin-bottom:10px;">
+          <label>Estrategia nutricional</label>
+        </div>
+        <div class="strategy-grid">
+          <button class="strategy-btn" data-delta="-500" onclick="setStrategyDelta(-500)">
+            <span class="strategy-name">Déficit fuerte</span>
+            <span class="strategy-delta">-500 kcal</span>
+          </button>
+          <button class="strategy-btn" data-delta="-300" onclick="setStrategyDelta(-300)">
+            <span class="strategy-name">Déficit suave</span>
+            <span class="strategy-delta">-300 kcal</span>
+          </button>
+          <button class="strategy-btn" data-delta="0" onclick="setStrategyDelta(0)">
+            <span class="strategy-name">Mantenimiento</span>
+            <span class="strategy-delta">0 kcal</span>
+          </button>
+          <button class="strategy-btn" data-delta="250" onclick="setStrategyDelta(250)">
+            <span class="strategy-name">Superávit</span>
+            <span class="strategy-delta">+250 kcal</span>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="metaDeltaInput">Ajuste manual exacto (kcal)</label>
+          <input id="metaDeltaInput" class="input tabular" type="number" step="50" oninput="onMetaInput()" />
+        </div>
+      </div>
+
+      <!-- Datos Físicos -->
+      <div class="card">
+        <div class="field">
+          <label>Sexo (fórmula Mifflin-St Jeor)</label>
+          <div class="seg-toggle">
+            <button class="seg-btn" id="sexBtnM" onclick="setSex('M')">Hombre</button>
+            <button class="seg-btn" id="sexBtnF" onclick="setSex('F')">Mujer</button>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="metaAge">Edad</label>
+            <input id="metaAge" class="input tabular" type="number" min="14" max="99" oninput="onMetaInput()" />
+          </div>
+          <div class="field">
+            <label for="metaHeight">Altura (cm)</label>
+            <input id="metaHeight" class="input tabular" type="number" min="120" max="230" oninput="onMetaInput()" />
+          </div>
+          <div class="field">
+            <label for="metaWeight">Peso (kg)</label>
+            <input id="metaWeight" class="input tabular" type="number" step="0.1" min="35" max="200" oninput="onMetaInput()" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="metaActivity">Nivel de actividad base</label>
+          <select id="metaActivity" onchange="onMetaInput()">
+            <option value="1.2">Sedentario (1.2) — Oficina / poco movimiento</option>
+            <option value="1.375">Ligero (1.375) — Caminar o entrenar 1-3 días</option>
+            <option value="1.55">Moderado (1.55) — Entreno regular 3-5 días</option>
+            <option value="1.725">Activo (1.725) — Entreno intenso 6-7 días</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Objetivos de Macros -->
+      <div class="card">
+        <button class="btn-outline-gold" onclick="recalcMacrosFromProfile()">Recalcular macros automáticamente</button>
+
+        <div class="grid-3">
+          <div class="field" style="margin-bottom:0;">
+            <label for="metaPro" style="color:var(--lime);">Proteína (g)</label>
+            <input id="metaPro" class="input tabular" type="number" oninput="onMacroInput()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="metaCarb" style="color:var(--gold);">Carbos (g)</label>
+            <input id="metaCarb" class="input tabular" type="number" oninput="onMacroInput()" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label for="metaFat" style="color:var(--cream);">Grasas (g)</label>
+            <input id="metaFat" class="input tabular" type="number" oninput="onMacroInput()" />
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- BOTÓN FLOTANTE "+ NUEVA COMIDA" (Solo en Página 1) -->
+  <div class="fab-wrap" id="fabWrap">
+    <button class="cta-lime" onclick="openMealModal()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="22"/>
+      </svg>
+      <span>+ Nueva comida</span>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- BARRA INFERIOR FIJA DE 2 PESTAÑAS -->
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <div class="bottom-nav-inner">
+      <button class="nav-tab active" id="navBtnDiario" onclick="switchPage('diario')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Diario</span>
+      </button>
+
+      <button class="nav-tab" id="navBtnMeta" onclick="switchPage('metabolismo')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+        </svg>
+        <span>Metabolismo</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==========================================================================
+       MODAL 1: + NUEVA COMIDA (AUDIO + FOTOS + GEMINI IA)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="mealModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Nueva comida</div>
+        <button class="close-btn" onclick="closeModal('mealModal')" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="rec-box">
+        <button id="mealRecBtn" class="rec-btn" onclick="toggleRecording()" aria-label="Grabar audio">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="22"/>
+          </svg>
+        </button>
+        <div id="mealRecTimer" class="rec-timer tabular">00:00</div>
+        <div id="mealRecStatus" class="rec-status">Pulsa para grabar (ej. "Almuerzo: 150g arroz cocido, 1 huevo frito y 2 cdas de tomate")</div>
+        <div id="mealAudioPreview" class="audio-preview"></div>
+      </div>
+
+      <div class="photo-actions">
+        <label class="photo-btn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <span>Hacer foto</span>
+          <input type="file" accept="image/*" capture="environment" hidden onchange="handlePhotos(this.files); this.value='';" />
+        </label>
+        <label class="photo-btn">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <polyline points="21 15 16 10 5 21"/>
+          </svg>
+          <span>Galería (varias)</span>
+          <input type="file" accept="image/*" multiple hidden onchange="handlePhotos(this.files); this.value='';" />
+        </label>
+      </div>
+      <div id="photoThumbs" class="thumbs"></div>
+
+      <div class="field">
+        <label for="mealTextNote">Nota de texto opcional</label>
+        <textarea id="mealTextNote" class="input" rows="2" placeholder="Ej. medio bote de garbanzos de la etiqueta"></textarea>
+      </div>
+
+      <button id="analyzeMealBtn" class="btn-primary-lime" onclick="analyzeMeal()">Analizar con Gemini IA</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 2: EDITAR COMIDA
+       ========================================================================== -->
+  <div class="modal-backdrop" id="editMealModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Editar comida</div>
+        <button class="close-btn" onclick="closeModal('editMealModal')" aria-label="Cerrar">×</button>
+      </div>
+      <input type="hidden" id="editMealId" />
+      <div class="field">
+        <label for="editMealTipo">Tipo</label>
+        <select id="editMealTipo">
+          <option>Desayuno</option>
+          <option>Almuerzo</option>
+          <option>Comida</option>
+          <option>Merienda</option>
+          <option>Cena</option>
+          <option>Snack</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="editMealSummary">Resumen</label>
+        <input id="editMealSummary" class="input" type="text" />
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editMealKcal">Calorías (kcal)</label>
+          <input id="editMealKcal" class="input tabular" type="number" />
+        </div>
+        <div class="field">
+          <label for="editMealPro">Proteína (g)</label>
+          <input id="editMealPro" class="input tabular" type="number" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="editMealCarb">Carbos (g)</label>
+          <input id="editMealCarb" class="input tabular" type="number" />
+        </div>
+        <div class="field">
+          <label for="editMealFat">Grasas (g)</label>
+          <input id="editMealFat" class="input tabular" type="number" />
+        </div>
+      </div>
+      <button class="btn-primary-gold" onclick="saveEditedMeal()">Guardar cambios</button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL 3: AJUSTES (API KEY + MODELO + REINICIO)
+       ========================================================================== -->
+  <div class="modal-backdrop" id="apiSettingsModal">
+    <div class="sheet">
+      <div class="sheet-head">
+        <div class="sheet-title">Ajustes Gemini IA</div>
+        <button class="close-btn" onclick="closeModal('apiSettingsModal')" aria-label="Cerrar">×</button>
+      </div>
+
+      <div class="field">
+        <label for="cfgApiKey">API Key de Google AI Studio (Gratis)</label>
+        <input id="cfgApiKey" class="input" type="password" placeholder="AIzaSy..." />
+        <div class="field-help">
+          Consíguela gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. Solo se guarda en la memoria local de tu móvil.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="cfgModel">Modelo Gemini</label>
+        <input id="cfgModel" class="input" type="text" value="gemini-2.5-flash" oninput="highlightModelChips()" />
+        <div class="model-chips">
+          <button type="button" class="model-chip" data-model="gemini-2.5-flash" onclick="pickModel('gemini-2.5-flash')">gemini-2.5-flash</button>
+          <button type="button" class="model-chip" data-model="gemini-2.5-flash-lite" onclick="pickModel('gemini-2.5-flash-lite')">gemini-2.5-flash-lite</button>
+        </div>
+      </div>
+
+      <button class="btn-primary-gold" onclick="saveApiSettings()">Guardar ajustes</button>
+
+      <button id="resetAllBtn" class="btn-danger-outline" onclick="handleResetAll()">Borrar todos los datos guardados</button>
+    </div>
+  </div>
+
+<script>
+  /* ==========================================================================
+     PERSISTENCIA Y ESTADO (localStorage: kcalia_v3_cfg y kcalia_v3_days)
+     ========================================================================== */
+  const STORAGE_CFG = 'kcalia_v3_cfg';
+  const STORAGE_DAYS = 'kcalia_v3_days';
+  const STORAGE_DEMO = 'kcalia_v3_demo';
+
+  const DEFAULT_CFG = {
+    apiKey: '',
+    model: 'gemini-2.5-flash',
+    sex: 'M',
+    age: 24,
+    height: 168,
+    weight: 82,
+    activity: 1.375,
+    delta: -300,
+    proGoal: 156,
+    carbGoal: 235,
+    fatGoal: 62
+  };
+
+  let cfg = loadCfg();
+  let days = loadDays();
+  let currentDate = new Date();
+  currentDate.setHours(12, 0, 0, 0);
+
+  // Estado de grabación y fotos
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recTimer = null;
+  let recSeconds = 0;
+  let mealAudioBlob = null;
+  let mealPhotos = []; // [{ base64, mime, previewUrl, thumbUrl }]
+  let resetConfirmPending = false;
+
+  function loadCfg() {
+    try {
+      return { ...DEFAULT_CFG, ...JSON.parse(localStorage.getItem(STORAGE_CFG) || '{}') };
+    } catch {
+      return { ...DEFAULT_CFG };
+    }
+  }
+
+  function saveCfg() {
+    localStorage.setItem(STORAGE_CFG, JSON.stringify(cfg));
+  }
+
+  function loadDays() {
+    try {
+      const raw = localStorage.getItem(STORAGE_DAYS);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function persistDays() {
+    const keys = Object.keys(days).sort();
+    while (keys.length > 60) delete days[keys.shift()];
+    localStorage.setItem(STORAGE_DAYS, JSON.stringify(days));
+  }
+
+  function dateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getDayData(key) {
+    if (!days[key]) days[key] = { meals: [] };
+    return days[key];
+  }
+
+  /* ==========================================================================
+     CÁLCULO METABÓLICO (MIFFLIN-ST JEOR)
+     ========================================================================== */
+  function calcTMB(c = cfg) {
+    const w = Number(c.weight) || 80;
+    const h = Number(c.height) || 170;
+    const a = Number(c.age) || 24;
+    return Math.round(
+      c.sex === 'M'
+        ? (10 * w + 6.25 * h - 5 * a + 5)
+        : (10 * w + 6.25 * h - 5 * a - 161)
+    );
+  }
+
+  function calcTDEE(c = cfg) {
+    return Math.round(calcTMB(c) * (Number(c.activity) || 1.375));
+  }
+
+  function calcDailyGoal(c = cfg) {
+    return Math.max(1200, calcTDEE(c) + (Number(c.delta) || 0));
+  }
+
+  /* ==========================================================================
+     DATOS DE EJEMPLO (HOY + 3 DÍAS DE LA SEMANA ACTUAL)
+     ========================================================================== */
+  function getMondayOfWeek(d) {
+    const copy = new Date(d);
+    copy.setHours(12, 0, 0, 0);
+    const day = copy.getDay();
+    const diff = day === 0 ? -6 : 1 - day;
+    copy.setDate(copy.getDate() + diff);
+    return copy;
+  }
+
+  function seedDemoWeek() {
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+    const monday = getMondayOfWeek(today);
+    const todayIdx = (today.getDay() + 6) % 7; // 0=Lunes .. 6=Domingo
+
+    const todayMeals = [
+      {
+        id: 'demo-t-1', hora: '09:00', tipo: 'Desayuno',
+        resumen: 'Tostadas de pan de molde (90g) con pavo (80g) y café con leche',
+        calorias: 420, proteinas: 27, carbohidratos: 54, grasas: 9,
+        nota: 'Leche semidesnatada (200 ml).',
+        desglose: [
+          { nombre: 'Pan de molde (90 g)', calorias: 235 },
+          { nombre: 'Pechuga de pavo (80 g)', calorias: 85 },
+          { nombre: 'Café con leche', calorias: 100 }
+        ]
+      },
+      {
+        id: 'demo-t-2', hora: '14:30', tipo: 'Comida',
+        resumen: 'Arroz cocido (180g) con huevo frito, tomate frito y ternera (150g)',
+        calorias: 790, proteinas: 46, carbohidratos: 68, grasas: 34,
+        nota: 'Incluye aceite del huevo frito y 2 cdas de tomate.',
+        desglose: [
+          { nombre: 'Arroz cocido (180 g)', calorias: 235 },
+          { nombre: 'Huevo frito + tomate', calorias: 215 },
+          { nombre: 'Filete de ternera (150 g)', calorias: 340 }
+        ]
+      }
+    ];
+
+    const otherDaySets = [
+      [
+        { id: 'demo-a-1', hora: '08:45', tipo: 'Desayuno', resumen: 'Pan blanco (100g), aguacate (60g) y 2 huevos revueltos', calorias: 540, proteinas: 24, carbohidratos: 52, grasas: 25, nota: 'Huevos revueltos sin aceite.', desglose: [{ nombre: 'Pan blanco (100 g)', calorias: 270 }, { nombre: 'Aguacate (60 g)', calorias: 110 }, { nombre: '2 huevos revueltos', calorias: 160 }] },
+        { id: 'demo-a-2', hora: '14:20', tipo: 'Comida', resumen: 'Alubias verdes con patata (350g) y pechuga a la plancha (160g)', calorias: 610, proteinas: 50, carbohidratos: 55, grasas: 18, nota: 'Incluye aceite de oliva de guiso casero.', desglose: [{ nombre: 'Alubias con patata (350 g)', calorias: 330 }, { nombre: 'Pechuga pollo (160 g)', calorias: 280 }] },
+        { id: 'demo-a-3', hora: '21:30', tipo: 'Cena', resumen: 'Tortilla de 3 huevos, 2 latas de atún y ensalada con AOVE', calorias: 800, proteinas: 68, carbohidratos: 48, grasas: 24, nota: 'Incluye 60g de pan para acompañar.', desglose: [{ nombre: 'Tortilla + atún', calorias: 495 }, { nombre: 'Ensalada + pan', calorias: 305 }] }
+      ],
+      [
+        { id: 'demo-b-1', hora: '09:10', tipo: 'Desayuno', resumen: 'Yogur griego (200g), avena (50g) y 1 plátano', calorias: 490, proteinas: 22, carbohidratos: 68, grasas: 14, nota: 'Yogur griego natural.', desglose: [{ nombre: 'Yogur griego (200 g)', calorias: 200 }, { nombre: 'Avena + plátano', calorias: 290 }] },
+        { id: 'demo-b-2', hora: '14:15', tipo: 'Comida', resumen: 'Lentejas estofadas caseras (400g) con 60g de pan blanco', calorias: 690, proteinas: 34, carbohidratos: 92, grasas: 18, nota: 'Plato casero estándar.', desglose: [{ nombre: 'Lentejas caseras (400 g)', calorias: 530 }, { nombre: 'Pan blanco (60 g)', calorias: 160 }] },
+        { id: 'demo-b-3', hora: '21:15', tipo: 'Cena', resumen: 'Salmón a la plancha (180g) con patata cocida (220g) y brócoli', calorias: 640, proteinas: 44, carbohidratos: 46, grasas: 30, nota: 'Salmón fresco a la plancha.', desglose: [{ nombre: 'Salmón (180 g)', calorias: 375 }, { nombre: 'Patata + brócoli', calorias: 265 }] }
+      ],
+      [
+        { id: 'demo-c-1', hora: '09:05', tipo: 'Desayuno', resumen: 'Pan blanco (100g) con tomate, AOVE y jamón serrano (50g)', calorias: 510, proteinas: 25, carbohidratos: 54, grasas: 21, nota: '1 cda de aceite de oliva.', desglose: [{ nombre: 'Pan blanco (100 g)', calorias: 270 }, { nombre: 'Jamón + AOVE', calorias: 240 }] },
+        { id: 'demo-c-2', hora: '14:30', tipo: 'Comida', resumen: 'Macarrones con carne picada y tomate (400g)', calorias: 780, proteinas: 40, carbohidratos: 88, grasas: 28, nota: 'Con queso rallado.', desglose: [{ nombre: 'Pasta con tomate', calorias: 440 }, { nombre: 'Carne picada', calorias: 340 }] },
+        { id: 'demo-c-3', hora: '21:40', tipo: 'Cena', resumen: 'Hamburguesa casera de ternera (160g) con patatas al horno', calorias: 890, proteinas: 48, carbohidratos: 78, grasas: 41, nota: 'Cena más calórica.', desglose: [{ nombre: 'Hamburguesa + pan', calorias: 670 }, { nombre: 'Patatas al horno', calorias: 220 }] }
+      ]
+    ];
+
+    days = {};
+    days[dateKey(today)] = { meals: todayMeals };
+
+    // Elegir otros 3 días de esta misma semana
+    const candidateIndices = [0, 1, 2, 3, 4, 5, 6].filter(i => i !== todayIdx).slice(0, 3);
+    candidateIndices.forEach((dayIdx, n) => {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + dayIdx);
+      days[dateKey(d)] = { meals: otherDaySets[n] };
+    });
+
+    localStorage.setItem(STORAGE_DEMO, '1');
+    persistDays();
+  }
+
+  if (!days) {
+    seedDemoWeek();
+  }
+
+  function toggleDemoData() {
+    const isDemo = localStorage.getItem(STORAGE_DEMO) === '1';
+    if (isDemo) {
+      days = {};
+      localStorage.removeItem(STORAGE_DEMO);
+      persistDays();
+      renderAll();
+      showToast('Datos de demo vaciados');
+    } else {
+      seedDemoWeek();
+      renderAll();
+      showToast('Datos de demo cargados');
+    }
+  }
+
+  /* ==========================================================================
+     UTILIDADES Y NAVEGACIÓN
+     ========================================================================== */
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  function showToast(msg, ms = 3000) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), ms);
+  }
+
+  function switchPage(page) {
+    const isDiario = page === 'diario';
+    document.getElementById('pageDiario').classList.toggle('active', isDiario);
+    document.getElementById('pageMetabolismo').classList.toggle('active', !isDiario);
+    document.getElementById('navBtnDiario').classList.toggle('active', isDiario);
+    document.getElementById('navBtnMeta').classList.toggle('active', !isDiario);
+    document.getElementById('fabWrap').classList.toggle('hidden', !isDiario);
+    document.getElementById('appShell').classList.toggle('tab-meta-active', !isDiario);
+
+    if (!isDiario) syncMetabolismoUI();
+    else renderDiario();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function formatDateLabel(d) {
+    const today = new Date();
+    today.setHours(12, 0, 0, 0);
+    const diff = Math.round((d - today) / 86400000);
+    if (diff === 0) return 'Hoy';
+    if (diff === -1) return 'Ayer';
+    if (diff === 1) return 'Mañana';
+    const str = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    return str.charAt(0).toUpperCase() + str.slice(1).replace(/\./g, '');
+  }
+
+  function formatShortDate(d) {
+    const str = d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+    return str.charAt(0).toUpperCase() + str.slice(1).replace(/\./g, '');
+  }
+
+  function changeDay(delta) {
+    currentDate.setDate(currentDate.getDate() + delta);
+    renderDiario();
+  }
+
+  function goToday() {
+    currentDate = new Date();
+    currentDate.setHours(12, 0, 0, 0);
+    renderDiario();
+  }
+
+  function selectDateByKey(isoKey) {
+    const [y, m, d] = isoKey.split('-').map(Number);
+    currentDate = new Date(y, m - 1, d, 12, 0, 0, 0);
+    renderDiario();
+  }
+
+  /* ==========================================================================
+     RENDER PÁGINA 1: DIARIO + VISTA SEMANAL COMPACTA
+     ========================================================================== */
+  function renderAll() {
+    renderDiario();
+    syncMetabolismoUI();
+  }
+
+  function sumDayMacros(dayObj) {
+    let kcal = 0, pro = 0, carb = 0, fat = 0;
+    if (dayObj && Array.isArray(dayObj.meals)) {
+      dayObj.meals.forEach(m => {
+        kcal += Number(m.calorias || 0);
+        pro += Number(m.proteinas || 0);
+        carb += Number(m.carbohidratos || 0);
+        fat += Number(m.grasas || 0);
+      });
+    }
+    return {
+      kcal: Math.round(kcal),
+      pro: Math.round(pro),
+      carb: Math.round(carb),
+      fat: Math.round(fat)
+    };
+  }
+
+  function renderDiario() {
+    const key = dateKey(currentDate);
+    const day = getDayData(key);
+    const dateLbl = formatDateLabel(currentDate);
+
+    document.getElementById('dateLabel').textContent = dateLbl;
+    document.getElementById('apiBanner').style.display = cfg.apiKey ? 'none' : 'flex';
+
+    const isDemo = localStorage.getItem(STORAGE_DEMO) === '1';
+    const demoBtn = document.getElementById('demoToggleBtn');
+    demoBtn.textContent = isDemo ? 'Vaciar' : 'Demo';
+    demoBtn.classList.toggle('is-demo', isDemo);
+
+    const totals = sumDayMacros(day);
+    const kcalGoal = calcDailyGoal();
+
+    // Bloque 1: Calorías izquierda
+    document.getElementById('kcalGoalTop').textContent = `${kcalGoal} kcal`;
+    document.getElementById('kcalConsumed').textContent = totals.kcal;
+
+    const calPct = Math.min(100, (totals.kcal / kcalGoal) * 100);
+    const calBar = document.getElementById('kcalBar');
+    calBar.style.width = `${calPct}%`;
+    calBar.classList.toggle('over', totals.kcal > kcalGoal * 1.03);
+
+    const kcalDiff = kcalGoal - totals.kcal;
+    const remEl = document.getElementById('kcalRemaining');
+    if (kcalDiff >= 0) {
+      remEl.textContent = `Restante: ${kcalDiff} kcal`;
+      remEl.classList.remove('over');
+    } else {
+      remEl.textContent = `Exceso: +${Math.abs(kcalDiff)} kcal`;
+      remEl.classList.add('over');
+    }
+
+    // Bloque 1: Macros derecha
+    updateMacroUI('pro', totals.pro, cfg.proGoal);
+    updateMacroUI('carb', totals.carb, cfg.carbGoal);
+    updateMacroUI('fat', totals.fat, cfg.fatGoal);
+
+    // Bloque 2: Vista Semanal compacta + detalle de macros del día seleccionado
+    renderWeeklyView(kcalGoal, totals);
+
+    // Bloque 3: Comidas del día
+    document.getElementById('mealsSectionTitle').textContent =
+      dateLbl === 'Hoy' ? 'Comidas del día' : `Comidas · ${dateLbl}`;
+    document.getElementById('mealsCount').textContent =
+      day.meals.length === 1 ? '1 comida' : `${day.meals.length} comidas`;
+
+    const container = document.getElementById('mealsContainer');
+    if (!day.meals.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-title">Sin comidas registradas</div>
+          <p class="empty-sub">Pulsa <strong>+ Nueva comida</strong> para grabar un audio o subir fotos de tus platos o etiquetas.</p>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = day.meals.map(m => `
+      <article class="meal-card" id="meal-${m.id}">
+        <button class="meal-trigger" onclick="toggleMeal('${m.id}')">
+          <div class="meal-header">
+            <div class="meal-meta-left">
+              <span class="meal-type-pill">${escapeHtml(m.tipo || 'Comida')}</span>
+              <span class="meal-time tabular">${escapeHtml(m.hora || '')}</span>
+            </div>
+            <div class="meal-kcal tabular">${Math.round(m.calorias)}<span>kcal</span></div>
+          </div>
+          <div class="meal-summary">${escapeHtml(m.resumen)}</div>
+          <div class="meal-macros-row tabular">
+            <span class="macro-chip">P <strong>${Math.round(m.proteinas)}g</strong></span>
+            <span class="macro-chip">C <strong>${Math.round(m.carbohidratos)}g</strong></span>
+            <span class="macro-chip">G <strong>${Math.round(m.grasas)}g</strong></span>
+          </div>
+        </button>
+
+        <div class="meal-details">
+          ${m.nota ? `<div class="meal-ai-note">${escapeHtml(m.nota)}</div>` : ''}
+          ${(m.thumbs && m.thumbs.length) ? `
+            <div class="meal-saved-photos">
+              ${m.thumbs.map(src => `<img src="${src}" alt="Foto comida" />`).join('')}
+            </div>
+          ` : ''}
+          ${(m.desglose && m.desglose.length) ? `
+            <div class="breakdown-list">
+              ${m.desglose.map(it => `
+                <div class="breakdown-row">
+                  <span>${escapeHtml(it.nombre)}</span>
+                  <strong class="tabular">${Math.round(it.calorias)} kcal</strong>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="meal-actions">
+            <button class="btn-meal-action" onclick="openEditMeal('${m.id}')">Editar</button>
+            <button class="btn-meal-action danger" onclick="deleteMeal('${m.id}')">Borrar</button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function updateMacroUI(prefix, consumed, goal) {
+    const c = Math.round(consumed);
+    const g = Math.max(1, Math.round(goal));
+    document.getElementById(`${prefix}Cons`).textContent = c;
+    document.getElementById(`${prefix}Goal`).textContent = g;
+    document.getElementById(`${prefix}Bar`).style.width = `${Math.min(100, (c / g) * 100)}%`;
+
+    const diff = g - c;
+    const remEl = document.getElementById(`${prefix}Rem`);
+    if (diff >= 0) {
+      remEl.textContent = `Restante: ${diff} g`;
+      remEl.classList.remove('over');
+    } else {
+      remEl.textContent = `Exceso: +${Math.abs(diff)} g`;
+      remEl.classList.add('over');
+    }
+  }
+
+  function renderWeeklyView(kcalGoal, selectedTotals) {
+    const letters = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+    const monday = getMondayOfWeek(currentDate);
+    const selectedKey = dateKey(currentDate);
+    const todayKey = dateKey(new Date());
+
+    const weekItems = [];
+    let loggedDays = 0;
+    let totalWeekKcal = 0;
+    let daysOnTarget = 0;
+
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const k = dateKey(d);
+      const sums = sumDayMacros(days[k]);
+
+      if (sums.kcal > 0) {
+        loggedDays++;
+        totalWeekKcal += sums.kcal;
+        if (sums.kcal <= kcalGoal * 1.05) daysOnTarget++;
+      }
+
+      weekItems.push({
+        key: k,
+        letter: letters[i],
+        kcal: sums.kcal,
+        isSelected: k === selectedKey,
+        isToday: k === todayKey
+      });
+    }
+
+    const avgKcal = loggedDays > 0 ? Math.round(totalWeekKcal / loggedDays) : 0;
+    document.getElementById('weeklySub').innerHTML =
+      `Media: <strong>${avgKcal} kcal</strong> · <span class="obj-inline">Obj: ${kcalGoal} kcal</span>`;
+
+    const badge = document.getElementById('weeklyStatusBadge');
+    badge.className = 'status-badge';
+    if (loggedDays === 0) {
+      badge.textContent = 'SIN DATOS';
+      badge.classList.add('neutral');
+    } else if (avgKcal <= kcalGoal * 1.05) {
+      badge.textContent = `${daysOnTarget}/${loggedDays} EN OBJ`;
+    } else {
+      badge.textContent = `+${avgKcal - kcalGoal}/DÍA`;
+      badge.classList.add('warn');
+    }
+
+    // Escala de barras compactas (52px altura de pista)
+    const maxVal = Math.max(kcalGoal * 1.25, ...weekItems.map(w => w.kcal), 1500);
+    const goalPx = Math.min(50, Math.max(6, Math.round((kcalGoal / maxVal) * 52)));
+    document.getElementById('weeklyGoalLine').style.bottom = `${goalPx}px`;
+
+    const barsArea = document.getElementById('weeklyBarsArea');
+    barsArea.querySelectorAll('.week-day-col').forEach(el => el.remove());
+
+    weekItems.forEach(item => {
+      const hPct = item.kcal > 0 ? Math.max(8, Math.min(100, Math.round((item.kcal / maxVal) * 100))) : 0;
+      const isOver = item.kcal > kcalGoal * 1.05;
+      const col = document.createElement('button');
+      col.className = `week-day-col ${item.kcal > 0 ? 'has-val' : ''} ${item.isSelected ? 'selected' : ''} ${isOver ? 'over' : ''}`;
+      col.onclick = () => selectDateByKey(item.key);
+      col.setAttribute('aria-label', `Ver día ${item.letter}`);
+      col.innerHTML = `
+        <span class="week-bar-val tabular">${item.kcal > 0 ? item.kcal : '—'}</span>
+        <div class="week-bar-track">
+          <div class="week-bar-fill" style="height:${hPct}%"></div>
+        </div>
+      `;
+      barsArea.appendChild(col);
+    });
+
+    const labelsEl = document.getElementById('weeklyDayLabels');
+    labelsEl.innerHTML = weekItems.map(item => `
+      <button class="week-day-btn ${item.isSelected ? 'selected' : ''} ${item.isToday ? 'is-today' : ''}" onclick="selectDateByKey('${item.key}')">
+        <span class="week-day-letter">${item.letter}</span>
+      </button>
+    `).join('');
+
+    // Franja inferior con detalle del día seleccionado + macros consumidos
+    const shortDate = formatShortDate(currentDate);
+    const infoEl = document.getElementById('stripDayInfo');
+    if (selectedTotals.kcal > 0) {
+      infoEl.innerHTML = `${shortDate} · <span class="strip-kcal">${selectedTotals.kcal} kcal</span>`;
+    } else {
+      infoEl.innerHTML = `${shortDate} · <span class="strip-empty">Sin registros</span>`;
+    }
+
+    document.getElementById('stripMacros').innerHTML = `
+      <span class="strip-pill pro">P ${selectedTotals.pro}g</span>
+      <span class="strip-pill carb">C ${selectedTotals.carb}g</span>
+      <span class="strip-pill fat">G ${selectedTotals.fat}g</span>
+    `;
+  }
+
+  function toggleMeal(id) {
+    document.getElementById(`meal-${id}`)?.classList.toggle('open');
+  }
+
+  /* ==========================================================================
+     PÁGINA 2: METABOLISMO (TMB, TDEE, ESTRATEGIA Y MACROS)
+     ========================================================================== */
+  function syncMetabolismoUI() {
+    document.getElementById('sexBtnM').classList.toggle('active', cfg.sex === 'M');
+    document.getElementById('sexBtnF').classList.toggle('active', cfg.sex === 'F');
+    document.getElementById('metaAge').value = cfg.age;
+    document.getElementById('metaHeight').value = cfg.height;
+    document.getElementById('metaWeight').value = cfg.weight;
+    document.getElementById('metaActivity').value = String(cfg.activity);
+    document.getElementById('metaDeltaInput').value = cfg.delta;
+    document.getElementById('metaPro').value = cfg.proGoal;
+    document.getElementById('metaCarb').value = cfg.carbGoal;
+    document.getElementById('metaFat').value = cfg.fatGoal;
+    updateMetaNumbersUI();
+  }
+
+  function updateMetaNumbersUI() {
+    document.getElementById('metaTmbNum').textContent = calcTMB();
+    document.getElementById('metaTdeeNum').textContent = calcTDEE();
+    document.getElementById('metaGoalNum').textContent = calcDailyGoal();
+
+    const d = Number(cfg.delta) || 0;
+    document.querySelectorAll('.strategy-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.delta) === d);
+    });
+  }
+
+  function setSex(sex) {
+    cfg.sex = sex;
+    saveCfg();
+    syncMetabolismoUI();
+    renderDiario();
+  }
+
+  function setStrategyDelta(delta) {
+    cfg.delta = delta;
+    document.getElementById('metaDeltaInput').value = delta;
+    saveCfg();
+    updateMetaNumbersUI();
+    renderDiario();
+    showToast(`Objetivo: ${calcDailyGoal()} kcal/día`);
+  }
+
+  function onMetaInput() {
+    cfg.age = Number(document.getElementById('metaAge').value) || 24;
+    cfg.height = Number(document.getElementById('metaHeight').value) || 168;
+    cfg.weight = Number(document.getElementById('metaWeight').value) || 82;
+    cfg.activity = Number(document.getElementById('metaActivity').value) || 1.375;
+    cfg.delta = Number(document.getElementById('metaDeltaInput').value) || 0;
+    saveCfg();
+    updateMetaNumbersUI();
+    renderDiario();
+  }
+
+  function onMacroInput() {
+    cfg.proGoal = Math.max(20, Number(document.getElementById('metaPro').value) || 0);
+    cfg.carbGoal = Math.max(20, Number(document.getElementById('metaCarb').value) || 0);
+    cfg.fatGoal = Math.max(15, Number(document.getElementById('metaFat').value) || 0);
+    saveCfg();
+    renderDiario();
+  }
+
+  function recalcMacrosFromProfile() {
+    const goal = calcDailyGoal();
+    const weight = Number(cfg.weight) || 80;
+    const pro = Math.round(weight * 1.9);
+    const fat = Math.round(weight * 0.75);
+    const carb = Math.max(50, Math.round((goal - pro * 4 - fat * 9) / 4));
+
+    cfg.proGoal = pro;
+    cfg.carbGoal = carb;
+    cfg.fatGoal = fat;
+    saveCfg();
+    syncMetabolismoUI();
+    renderDiario();
+    showToast(`Macros recalculados para ${goal} kcal`);
+  }
+
+  /* ==========================================================================
+     AUDIO (COMPATIBLE CON IPHONE SAFARI)
+     ========================================================================== */
+  function formatTimer(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  async function toggleRecording() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast('Tu navegador no permite grabar audio aquí.');
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const candidates = ['audio/mp4', 'audio/aac', 'audio/webm;codecs=opus', 'audio/webm'];
+      let mimeType = '';
+      for (const c of candidates) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) {
+          mimeType = c;
+          break;
+        }
+      }
+
+      audioChunks = [];
+      mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+
+      mediaRecorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        clearInterval(recTimer);
+
+        const finalType = (mediaRecorder.mimeType || mimeType || 'audio/mp4').split(';')[0];
+        mealAudioBlob = new Blob(audioChunks, { type: finalType });
+
+        document.getElementById('mealRecBtn').classList.remove('recording');
+        document.getElementById('mealRecStatus').textContent = `Audio listo (${formatTimer(recSeconds)}). Pulsa el micro para repetir.`;
+
+        const url = URL.createObjectURL(mealAudioBlob);
+        const prev = document.getElementById('mealAudioPreview');
+        prev.innerHTML = `<audio controls src="${url}"></audio><button type="button" class="audio-clear-btn" onclick="clearAudio()">Borrar</button>`;
+        prev.classList.add('show');
+      };
+
+      mediaRecorder.start();
+      recSeconds = 0;
+      document.getElementById('mealRecBtn').classList.add('recording');
+      document.getElementById('mealRecTimer').textContent = '00:00';
+      document.getElementById('mealRecStatus').textContent = 'Grabando... Pulsa de nuevo para parar.';
+
+      recTimer = setInterval(() => {
+        recSeconds++;
+        document.getElementById('mealRecTimer').textContent = formatTimer(recSeconds);
+      }, 1000);
+    } catch {
+      showToast('Permite el acceso al micrófono en Safari para grabar.');
+    }
+  }
+
+  function clearAudio() {
+    mealAudioBlob = null;
+    document.getElementById('mealRecTimer').textContent = '00:00';
+    document.getElementById('mealRecStatus').textContent = 'Pulsa para grabar (ej. "Almuerzo: 150g arroz cocido, 1 huevo frito y 2 cdas de tomate")';
+    const prev = document.getElementById('mealAudioPreview');
+    prev.classList.remove('show');
+    prev.innerHTML = '';
+  }
+
+  function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  /* ==========================================================================
+     FOTOS (COMPRESIÓN MAX 1024px JPEG 0.78 + MINIATURA LIGERA)
+     ========================================================================== */
+  async function handlePhotos(fileList) {
+    if (!fileList || !fileList.length) return;
+    for (const file of Array.from(fileList)) {
+      if (mealPhotos.length >= 4) {
+        showToast('Máximo 4 fotos por comida.');
+        break;
+      }
+      try {
+        const compressed = await compressImage(file, 1024, 0.78);
+        mealPhotos.push(compressed);
+      } catch {
+        showToast('No se pudo leer una de las fotos.');
+      }
+    }
+    renderPhotoThumbs();
+  }
+
+  function compressImage(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        // Imagen para enviar a Gemini (max 1024px)
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * (maxDim / width)); width = maxDim; }
+          else { width = Math.round(width * (maxDim / height)); height = maxDim; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', quality);
+
+        // Miniatura muy ligera para guardar en la tarjeta (max 160px)
+        const tMax = 160;
+        let tw = width, th = height;
+        if (tw > tMax || th > tMax) {
+          if (tw > th) { th = Math.round(th * (tMax / tw)); tw = tMax; }
+          else { tw = Math.round(tw * (tMax / th)); th = tMax; }
+        }
+        const tCanvas = document.createElement('canvas');
+        tCanvas.width = tw;
+        tCanvas.height = th;
+        tCanvas.getContext('2d').drawImage(img, 0, 0, tw, th);
+        const thumbUrl = tCanvas.toDataURL('image/jpeg', 0.6);
+
+        URL.revokeObjectURL(url);
+        resolve({ base64: dataUrl.split(',')[1], mime: 'image/jpeg', previewUrl: dataUrl, thumbUrl });
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
+  function renderPhotoThumbs() {
+    document.getElementById('photoThumbs').innerHTML = mealPhotos.map((p, i) => `
+      <div class="thumb">
+        <img src="${p.previewUrl}" alt="Foto comida" />
+        <button onclick="removePhoto(${i})" aria-label="Quitar foto">×</button>
+      </div>
+    `).join('');
+  }
+
+  function removePhoto(idx) {
+    mealPhotos.splice(idx, 1);
+    renderPhotoThumbs();
+  }
+
+  /* ==========================================================================
+     LLAMADA MULTIMODAL A GEMINI API
+     ========================================================================== */
+  async function analyzeMeal() {
+    const note = document.getElementById('mealTextNote').value.trim();
+    if (!mealAudioBlob && !mealPhotos.length && !note) {
+      showToast('Graba un audio, sube una foto o escribe una nota.');
+      return;
+    }
+
+    if (!cfg.apiKey || !cfg.apiKey.trim()) {
+      openApiSettings();
+      showToast('Pega primero tu API Key gratuita de Gemini en Ajustes.', 3800);
+      return;
+    }
+
+    const btn = document.getElementById('analyzeMealBtn');
+    btn.disabled = true;
+    btn.textContent = 'Analizando con Gemini IA...';
+
+    try {
+      const prompt = `Eres un nutricionista práctico en España. Analiza el audio, las fotos (pueden ser platos caseros y/o etiquetas nutricionales con macros) y la nota del usuario.
+Reglas:
+1. Si hay foto de etiqueta nutricional, lee los valores exactos por 100g/ración y escálalos a la cantidad indicada.
+2. Si hay foto de plato casero español (cazuelas, alubias con patata, arroz cocido, pan, aceite), estima visualmente proporciones y aceite habitual.
+3. Redacta un "resumen" corto, limpio y natural (máx 15 palabras), sin muletillas ni transcripción literal del audio.
+4. Devuelve EXCLUSIVAMENTE este JSON válido:
+{
+  "tipo": "Desayuno | Almuerzo | Comida | Merienda | Cena | Snack",
+  "resumen": "Arroz cocido (150g) con huevo frito y 2 cdas de tomate",
+  "calorias": 460,
+  "proteinas": 15,
+  "carbohidratos": 54,
+  "grasas": 19,
+  "nota": "Breve aclaración de 1 línea sobre el cálculo",
+  "desglose": [
+    { "nombre": "Arroz cocido (150 g)", "calorias": 195, "proteinas": 4, "carbohidratos": 43, "grasas": 0 }
+  ]
+}`;
+
+      const parts = [{ text: prompt }];
+      if (note) parts.push({ text: `Nota del usuario: ${note}` });
+
+      if (mealAudioBlob) {
+        const b64 = await blobToBase64(mealAudioBlob);
+        parts.push({ inline_data: { mime_type: mealAudioBlob.type || 'audio/mp4', data: b64 } });
+      }
+      for (const photo of mealPhotos) {
+        parts.push({ inline_data: { mime_type: photo.mime, data: photo.base64 } });
+      }
+
+      const model = (cfg.model || 'gemini-2.5-flash').trim();
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(cfg.apiKey.trim())}`;
+
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.2 }
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error?.message || `Error API (${res.status}). Revisa tu API Key.`);
+      }
+
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+      const result = JSON.parse(cleaned);
+
+      const day = getDayData(dateKey(currentDate));
+      const now = new Date();
+      const hora = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      day.meals.push({
+        id: String(Date.now()),
+        hora,
+        tipo: result.tipo || 'Comida',
+        resumen: result.resumen || 'Comida registrada',
+        calorias: Number(result.calorias) || 0,
+        proteinas: Number(result.proteinas) || 0,
+        carbohidratos: Number(result.carbohidratos) || 0,
+        grasas: Number(result.grasas) || 0,
+        nota: result.nota || '',
+        desglose: Array.isArray(result.desglose) ? result.desglose : [],
+        thumbs: mealPhotos.map(p => p.thumbUrl)
+      });
+
+      persistDays();
+      closeModal('mealModal');
+      renderDiario();
+      showToast(`Añadido: ${Math.round(result.calorias)} kcal`);
+    } catch (err) {
+      showToast(err.message || 'Error de conexión con Gemini.', 4500);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Analizar con Gemini IA';
+    }
+  }
+
+  /* ==========================================================================
+     EDITAR / BORRAR COMIDAS Y MODALES
+     ========================================================================== */
+  function openEditMeal(id) {
+    const day = getDayData(dateKey(currentDate));
+    const m = day.meals.find(x => x.id === id);
+    if (!m) return;
+    document.getElementById('editMealId').value = m.id;
+    document.getElementById('editMealTipo').value = m.tipo || 'Comida';
+    document.getElementById('editMealSummary').value = m.resumen || '';
+    document.getElementById('editMealKcal').value = Math.round(m.calorias || 0);
+    document.getElementById('editMealPro').value = Math.round(m.proteinas || 0);
+    document.getElementById('editMealCarb').value = Math.round(m.carbohidratos || 0);
+    document.getElementById('editMealFat').value = Math.round(m.grasas || 0);
+    openModal('editMealModal');
+  }
+
+  function saveEditedMeal() {
+    const id = document.getElementById('editMealId').value;
+    const day = getDayData(dateKey(currentDate));
+    const m = day.meals.find(x => x.id === id);
+    if (!m) return;
+    m.tipo = document.getElementById('editMealTipo').value;
+    m.resumen = document.getElementById('editMealSummary').value.trim() || m.resumen;
+    m.calorias = Number(document.getElementById('editMealKcal').value) || 0;
+    m.proteinas = Number(document.getElementById('editMealPro').value) || 0;
+    m.carbohidratos = Number(document.getElementById('editMealCarb').value) || 0;
+    m.grasas = Number(document.getElementById('editMealFat').value) || 0;
+    persistDays();
+    closeModal('editMealModal');
+    renderDiario();
+    showToast('Comida actualizada');
+  }
+
+  function deleteMeal(id) {
+    const day = getDayData(dateKey(currentDate));
+    day.meals = day.meals.filter(m => m.id !== id);
+    persistDays();
+    renderDiario();
+    showToast('Comida borrada');
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function openMealModal() {
+    clearAudio();
+    mealPhotos = [];
+    document.getElementById('mealTextNote').value = '';
+    renderPhotoThumbs();
+    openModal('mealModal');
+  }
+
+  function openApiSettings() {
+    document.getElementById('cfgApiKey').value = cfg.apiKey;
+    document.getElementById('cfgModel').value = cfg.model;
+    highlightModelChips();
+    resetConfirmPending = false;
+    document.getElementById('resetAllBtn').textContent = 'Borrar todos los datos guardados';
+    openModal('apiSettingsModal');
+  }
+
+  function pickModel(m) {
+    document.getElementById('cfgModel').value = m;
+    highlightModelChips();
+  }
+
+  function highlightModelChips() {
+    const val = document.getElementById('cfgModel').value.trim();
+    document.querySelectorAll('.model-chip').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.model === val);
+    });
+  }
+
+  function saveApiSettings() {
+    cfg.apiKey = document.getElementById('cfgApiKey').value.trim();
+    cfg.model = document.getElementById('cfgModel').value.trim() || 'gemini-2.5-flash';
+    saveCfg();
+    closeModal('apiSettingsModal');
+    renderDiario();
+    showToast('Ajustes de Gemini guardados');
+  }
+
+  function handleResetAll() {
+    const btn = document.getElementById('resetAllBtn');
+    if (!resetConfirmPending) {
+      resetConfirmPending = true;
+      btn.textContent = 'Pulsa otra vez para confirmar borrado total';
+      return;
+    }
+    localStorage.removeItem(STORAGE_CFG);
+    localStorage.removeItem(STORAGE_DAYS);
+    localStorage.removeItem(STORAGE_DEMO);
+    cfg = { ...DEFAULT_CFG };
+    days = {};
+    closeModal('apiSettingsModal');
+    renderAll();
+    showToast('Todos los datos han sido borrados');
+  }
+
+  document.querySelectorAll('.modal-backdrop').forEach(el => {
+    el.addEventListener('click', e => {
+      if (e.target === el) closeModal(el.id);
+    });
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
